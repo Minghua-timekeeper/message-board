@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SUIBE 留言管理</title>
+    <!-- 引入Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- 引入Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 引入Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ===== 全局样式 ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ===== 主容器 ===== */
+        .main-container {
+            max-width: 1200px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 顶部装饰条 */
+        .main-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #f093fb, #f5576c, #4facfe);
+            background-size: 200% 100%;
+            animation: gradientMove 3s ease infinite;
+        }
+
+        @keyframes gradientMove {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        /* ===== 管理员头部 ===== */
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .admin-header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .admin-badge {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+
+        .admin-header-left h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin: 0;
+        }
+
+        .admin-header-left h1 span {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .admin-header-left .subtitle {
+            font-size: 13px;
+            color: #9ca3af;
+            font-weight: 400;
+            -webkit-text-fill-color: #9ca3af;
+        }
+
+        .admin-header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .admin-user-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f0f0f5;
+            padding: 8px 16px 8px 12px;
+            border-radius: 50px;
+            transition: all 0.3s;
+        }
+
+        .admin-user-badge:hover {
+            background: #e8e8f0;
+        }
+
+        .admin-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .admin-name {
+            color: #1a1a2e;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .btn-back {
+            background: #f0f0f5;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: 500;
+            color: #1a1a2e;
+            transition: all 0.3s;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .btn-back:hover {
+            background: #e0e0ea;
+            color: #1a1a2e;
+        }
+
+        .btn-logout {
+            color: #666;
+            background: none;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .btn-logout:hover {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        /* ===== Flash 消息 ===== */
+        #flash-message {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            min-width: 300px;
+            max-width: 500px;
+        }
+
+        .alert-custom {
+            border: none;
+            border-radius: 12px;
+            padding: 14px 24px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            font-weight: 500;
+            animation: slideDown 0.5s ease;
+        }
+
+        .alert-custom.alert-success {
+            background: rgba(34, 197, 94, 0.95);
+            color: white;
+        }
+
+        .alert-custom.alert-danger {
+            background: rgba(239, 68, 68, 0.95);
+            color: white;
+        }
+
+        .alert-custom.alert-warning {
+            background: rgba(251, 191, 36, 0.95);
+            color: #1a1a2e;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px) translateX(-50%);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) translateX(-50%);
+            }
+        }
+
+        /* ===== 统计卡片 ===== */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .stats-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .stat-card {
+            background: #f8f9fc;
+            border-radius: 16px;
+            padding: 18px 20px;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+        }
+
+        .stat-card:hover {
+            border-color: #e0e0ea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-card .stat-icon {
+            font-size: 24px;
+            margin-bottom: 6px;
+        }
+
+        .stat-card .stat-number {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1a1a2e;
+        }
+
+        .stat-card .stat-label {
+            font-size: 13px;
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        .stat-card.purple .stat-icon { color: #667eea; }
+        .stat-card.pink .stat-icon { color: #f5576c; }
+        .stat-card.blue .stat-icon { color: #4facfe; }
+        .stat-card.green .stat-icon { color: #34d399; }
+
+        .stat-card.purple .stat-number { color: #667eea; }
+        .stat-card.pink .stat-number { color: #f5576c; }
+        .stat-card.blue .stat-number { color: #4facfe; }
+        .stat-card.green .stat-number { color: #34d399; }
+
+        /* ===== 搜索栏 ===== */
+        .search-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-bar .search-input-wrap {
+            flex: 1;
+            min-width: 200px;
+            position: relative;
+        }
+
+        .search-bar .search-input-wrap i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+        }
+
+        .search-bar input[type="text"] {
+            width: 100%;
+            padding: 12px 16px 12px 44px;
+            border: 2px solid #e8e8f0;
+            border-radius: 12px;
+            font-size: 14px;
+            transition: all 0.3s;
+            background: white;
+            color: #1a1a2e;
+        }
+
+        .search-bar input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .search-bar .btn-search {
+            background: #f0f0f5;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            color: #1a1a2e;
+            transition: all 0.3s;
+        }
+
+        .search-bar .btn-search:hover {
+            background: #e0e0ea;
+        }
+
+        .search-bar .btn-search i {
+            margin-right: 6px;
+        }
+
+        /* ===== 表单区域 ===== */
+        .form-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .form-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-card {
+            background: #f8f9fc;
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.3s;
+        }
+
+        .form-card:hover {
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .form-card .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a1a2e;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-card .card-title i {
+            color: #f5576c;
+            font-size: 18px;
+        }
+
+        .form-card textarea {
+            border-radius: 12px;
+            border: 2px solid #e8e8f0;
+            padding: 12px 16px;
+            font-size: 14px;
+            transition: all 0.3s;
+            background: white;
+            resize: vertical;
+            min-height: 80px;
+            color: #1a1a2e;
+        }
+
+        .form-card textarea:focus {
+            border-color: #f5576c;
+            box-shadow: 0 0 0 4px rgba(245, 87, 108, 0.15);
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+            border: none;
+            padding: 10px 28px;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-top: 12px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(245, 87, 108, 0.4);
+            color: white;
+        }
+
+        /* ===== 文件上传 ===== */
+        .upload-zone {
+            border: 2px dashed #d1d5db;
+            border-radius: 16px;
+            padding: 30px 20px;
+            text-align: center;
+            transition: all 0.3s;
+            cursor: pointer;
+            background: white;
+        }
+
+        .upload-zone:hover {
+            border-color: #f5576c;
+            background: rgba(245, 87, 108, 0.05);
+        }
+
+        .upload-zone .upload-icon {
+            font-size: 40px;
+            color: #f5576c;
+            margin-bottom: 10px;
+        }
+
+        .upload-zone p {
+            color: #6b7280;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .upload-zone .file-types {
+            color: #9ca3af;
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        .upload-zone input[type="file"] {
+            display: none;
+        }
+
+        /* ===== 留言列表 ===== */
+        .message-board .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .message-board .section-header h3 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin: 0;
+        }
+
+        .message-board .section-header h3 i {
+            color: #f5576c;
+            margin-right: 8px;
+        }
+
+        .message-board .section-header .count-badge {
+            background: #f0f0f5;
+            padding: 4px 14px;
+            border-radius: 50px;
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .message-list {
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .message-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .message-list::-webkit-scrollbar-track {
+            background: #f0f0f5;
+            border-radius: 10px;
+        }
+
+        .message-list::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 10px;
+        }
+
+        .message-list::-webkit-scrollbar-thumb:hover {
+            background: #9ca3af;
+        }
+
+        /* ===== 留言项 ===== */
+        .message-item {
+            background: white;
+            border-radius: 16px;
+            padding: 20px 24px;
+            margin-bottom: 16px;
+            border: 1px solid #f0f0f5;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .message-item:hover {
+            border-color: #e0e0ea;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+        }
+
+        .message-item .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .message-item .message-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .message-item .message-user .avatar-sm {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .message-item .message-user .username {
+            font-weight: 600;
+            color: #1a1a2e;
+        }
+
+        .message-item .message-user .timestamp {
+            font-size: 12px;
+            color: #9ca3af;
+        }
+
+        .message-item .message-content {
+            color: #374151;
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 14px;
+            padding: 0 0 0 42px;
+        }
+
+        /* ===== 操作按钮 ===== */
+        .message-item .action-buttons {
+            display: flex;
+            gap: 8px;
+            padding-left: 42px;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            border: none;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-action.btn-reply {
+            background: #f0f0f5;
+            color: #1a1a2e;
+        }
+
+        .btn-action.btn-reply:hover {
+            background: #e0e0ea;
+        }
+
+        .btn-action.btn-delete {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .btn-action.btn-delete:hover {
+            background: #fecaca;
+            transform: scale(1.02);
+        }
+
+        /* ===== 回复区域 ===== */
+        .reply-section {
+            padding-left: 42px;
+            margin-top: 12px;
+        }
+
+        .reply-section .reply-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .reply-section .reply-form input {
+            flex: 1;
+            min-width: 150px;
+            padding: 10px 16px;
+            border: 2px solid #e8e8f0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s;
+            background: #f8f9fc;
+            color: #1a1a2e;
+        }
+
+        .reply-section .reply-form input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .reply-section .reply-form .btn-reply {
+            background: #f0f0f5;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            color: #1a1a2e;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .reply-section .reply-form .btn-reply:hover {
+            background: #e0e0ea;
+        }
+
+        /* ===== 回复列表 ===== */
+        .reply-list {
+            margin-top: 8px;
+        }
+
+        .reply-item {
+            background: #f8f9fc;
+            border-radius: 12px;
+            padding: 14px 18px;
+            margin-bottom: 8px;
+            border-left: 3px solid #667eea;
+        }
+
+        .reply-item .reply-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .reply-item .reply-user {
+            font-weight: 500;
+            font-size: 13px;
+            color: #1a1a2e;
+        }
+
+        .reply-item .reply-user i {
+            color: #667eea;
+            margin-right: 4px;
+        }
+
+        .reply-item .reply-time {
+            font-size: 11px;
+            color: #9ca3af;
+        }
+
+        .reply-item .reply-content {
+            color: #4b5563;
+            font-size: 14px;
+            padding-left: 20px;
+        }
+
+        /* ===== 空状态 ===== */
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+        }
+
+        .empty-state .empty-icon {
+            font-size: 60px;
+            color: #d1d5db;
+            margin-bottom: 16px;
+        }
+
+        .empty-state h5 {
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        .empty-state p {
+            color: #9ca3af;
+            font-size: 14px;
+        }
+
+        /* ===== 删除确认模态框 ===== */
+        .modal-content {
+            border-radius: 16px;
+            border: none;
+        }
+
+        .modal-header {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .modal-footer {
+            border-top: none;
+            padding-top: 0;
+        }
+
+        .modal-icon {
+            font-size: 48px;
+            color: #dc2626;
+            margin-bottom: 12px;
+        }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 576px) {
+            .main-container {
+                padding: 20px;
+            }
+
+            .admin-header-left h1 {
+                font-size: 20px;
+            }
+
+            .admin-badge {
+                width: 40px;
+                height: 40px;
+                font-size: 16px;
+            }
+
+            .message-item {
+                padding: 16px;
+            }
+
+            .message-item .message-content {
+                padding-left: 0;
+            }
+
+            .reply-section {
+                padding-left: 0;
+            }
+
+            .message-item .action-buttons {
+                padding-left: 0;
+            }
+
+            .search-bar .search-input-wrap {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== Flash 消息 ===== -->
+    <div id="flash-message">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-custom alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- ===== 主容器 ===== -->
+    <div class="main-container">
+
+        <!-- ===== 管理员头部 ===== -->
+        <div class="admin-header">
+            <div class="admin-header-left">
+                <div class="admin-badge">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div>
+                    <h1>留言<span>管理</span></h1>
+                    <div class="subtitle"><i class="fas fa-lock"></i> 管理员控制台</div>
+                </div>
+            </div>
+            <div class="admin-header-right">
+                <a href="{{ url_for('message_board.show_messages') }}" class="btn-back">
+                    <i class="fas fa-arrow-left"></i> 返回留言板
+                </a>
+                {% if session.user_id %}
+                    <div class="admin-user-badge">
+                        <div class="admin-avatar">{{ session.user_name[0]|upper }}</div>
+                        <span class="admin-name">{{ session.user_name }}</span>
+                    </div>
+                    <a href="{{ url_for('user_login.logout') }}" class="btn-logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- ===== 统计卡片 ===== -->
+        <div class="stats-row">
+            <div class="stat-card purple">
+                <div class="stat-icon"><i class="fas fa-comments"></i></div>
+                <div class="stat-number">{{ messages|length }}</div>
+                <div class="stat-label">总留言数</div>
+            </div>
+            <div class="stat-card pink">
+                <div class="stat-icon"><i class="fas fa-reply-all"></i></div>
+                <div class="stat-number">{{ replies|length }}</div>
+                <div class="stat-label">总回复数</div>
+            </div>
+            <div class="stat-card blue">
+                <div class="stat-icon"><i class="fas fa-users"></i></div>
+                <div class="stat-number">
+                    {% set users = [] %}
+                    {% for message in messages %}
+                        {% if message[2] not in users %}
+                            {% set _ = users.append(message[2]) %}
+                        {% endif %}
+                    {% endfor %}
+                    {{ users|length }}
+                </div>
+                <div class="stat-label">活跃用户</div>
+            </div>
+            <div class="stat-card green">
+                <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                <div class="stat-number">
+                    {% if messages %}
+                        {{ messages[0][4]|string|truncate(10, true, '') }}
+                    {% else %}
+                        0
+                    {% endif %}
+                </div>
+                <div class="stat-label">最新留言</div>
+            </div>
+        </div>
+
+        <!-- ===== 表单区域 ===== -->
+        <div class="form-section">
+            <!-- 留言表单 -->
+            <div class="form-card">
+                <div class="card-title">
+                    <i class="fas fa-pen-fancy"></i> 发布公告/留言
+                </div>
+                <form action="{{ url_for('message_management.submit_message') }}" method="POST">
+                    <textarea class="form-control" id="message" name="message" rows="3" placeholder="输入公告或留言内容..." required></textarea>
+                    <button type="submit" class="btn-submit">
+                        <i class="fas fa-paper-plane"></i> 发布
+                    </button>
+                </form>
+            </div>
+
+            <!-- 文件上传 -->
+            <div class="form-card">
+                <div class="card-title">
+                    <i class="fas fa-cloud-upload-alt"></i> 上传文件
+                </div>
+                <form action="{{ url_for('file_board.upload_file') }}" method="POST" enctype="multipart/form-data">
+                    <div class="upload-zone" onclick="document.getElementById('fileUpload').click()">
+                        <div class="upload-icon"><i class="fas fa-file-upload"></i></div>
+                        <p><strong>点击上传文件</strong> 或拖拽到这里</p>
+                        <div class="file-types">支持 .pdf, .docx, .zip 格式</div>
+                        <input type="file" id="fileUpload" name="fileUpload" accept=".pdf,.docx,.zip" required>
+                    </div>
+                    <button type="submit" class="btn-submit" style="width:100%; margin-top:12px;">
+                        <i class="fas fa-upload"></i> 上传文件
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ===== 文件列表链接 ===== -->
+        <a href="/files" class="file-link" style="display:inline-flex; align-items:center; gap:8px; color:#667eea; text-decoration:none; font-weight:500; font-size:14px; margin-bottom:16px; transition:all 0.3s;">
+            <i class="fas fa-folder-open"></i> 查看所有文件
+        </a>
+
+        <!-- ===== 搜索栏 ===== -->
+        <div class="search-bar">
+            <div class="search-input-wrap">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="搜索留言或回复..." name="search" id="searchInput"
+                       value="{{ request.args.get('search', '') }}"
+                       onkeypress="if(event.key==='Enter'){performSearch()}">
+            </div>
+            <button class="btn-search" onclick="performSearch()">
+                <i class="fas fa-search"></i> 搜索
+            </button>
+            {% if request.args.get('search') %}
+                <a href="{{ url_for('message_management.manage_messages') }}" class="btn-search" style="background:#fee2e2; color:#dc2626;">
+                    <i class="fas fa-times"></i> 清除
+                </a>
+            {% endif %}
+        </div>
+
+        <!-- ===== 留言列表 ===== -->
+        <div class="message-board">
+            <div class="section-header">
+                <h3>
+                    <i class="fas fa-list-ul"></i> 所有留言
+                </h3>
+                <span class="count-badge">
+                    <i class="fas fa-file-alt"></i> {{ messages|length }} 条
+                </span>
+            </div>
+
+            <div class="message-list">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="message-item" id="message-{{ message[0] }}">
+                            <div class="message-header">
+                                <div class="message-user">
+                                    <div class="avatar-sm">{{ message[2][0]|upper }}</div>
+                                    <span class="username">{{ message[2] }}</span>
+                                    <span class="timestamp">
+                                        <i class="far fa-clock"></i> {{ message[4] }}
+                                    </span>
+                                </div>
+                                <span style="font-size:11px; color:#9ca3af;">ID: #{{ message[0] }}</span>
+                            </div>
+                            <div class="message-content">
+                                {{ message[3] }}
+                            </div>
+
+                            <div class="action-buttons">
+                                <button class="btn-action btn-reply" onclick="toggleReply({{ message[0] }})">
+                                    <i class="fas fa-reply"></i> 回复
+                                </button>
+                                <button class="btn-action btn-delete" onclick="confirmDelete({{ message[0] }})">
+                                    <i class="fas fa-trash-alt"></i> 删除
+                                </button>
+                            </div>
+
+                            <div class="reply-section" id="reply-section-{{ message[0] }}" style="display:none;">
+                                <form action="{{ url_for('message_management.reply_message', message_id=message[0]) }}" method="POST" class="reply-form">
+                                    <input type="text" name="reply_text" placeholder="输入回复..." required>
+                                    <button type="submit" class="btn-reply">
+                                        <i class="fas fa-paper-plane"></i> 发送
+                                    </button>
+                                </form>
+                            </div>
+
+                            <div class="reply-section" style="margin-top:4px;">
+                                {% set has_replies = false %}
+                                <div class="reply-list">
+                                    {% for reply in replies %}
+                                        {% if reply[2] == message[0] %}
+                                            {% set has_replies = true %}
+                                            <div class="reply-item">
+                                                <div class="reply-header">
+                                                    <span class="reply-user">
+                                                        <i class="fas fa-user-circle"></i> {{ reply[3] }}
+                                                    </span>
+                                                    <span class="reply-time">
+                                                        <i class="far fa-clock"></i> {{ reply[5] }}
+                                                    </span>
+                                                </div>
+                                                <div class="reply-content">{{ reply[4] }}</div>
+                                            </div>
+                                        {% endif %}
+                                    {% endfor %}
+                                    {% if not has_replies %}
+                                        <div style="color:#9ca3af; font-size:13px; padding:4px 0;">
+                                            <i class="far fa-comment"></i> 暂无回复
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <div class="empty-icon"><i class="fas fa-inbox"></i></div>
+                        <h5>暂无留言</h5>
+                        <p>系统还没有任何留言，发布第一条吧！</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ===== 删除确认模态框 ===== -->
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body text-center" style="padding: 40px;">
+                    <div class="modal-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                    <h4 style="color:#1a1a2e; font-weight:700;">确认删除</h4>
+                    <p style="color:#6b7280; margin: 8px 0 20px;">确定要删除这条留言吗？<br>删除后无法恢复，所有回复也将被删除。</p>
+                    <form id="deleteForm" method="POST">
+                        <input type="hidden" name="id" id="deleteMessageId">
+                        <div style="display:flex; gap:12px; justify-content:center;">
+                            <button type="button" class="btn" style="background:#f0f0f5; color:#1a1a2e; padding:10px 30px; border-radius:10px; font-weight:600;" data-bs-dismiss="modal">取消</button>
+                            <button type="submit" class="btn" style="background:#dc2626; color:white; padding:10px 30px; border-radius:10px; font-weight:600; border:none;">
+                                <i class="fas fa-trash-alt"></i> 确认删除
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Bootstrap JS ===== -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // ===== Flash 消息自动消失 =====
+        document.addEventListener('DOMContentLoaded', function() {
+            var flashMessages = document.querySelectorAll('.alert-custom');
+            flashMessages.forEach(function(message) {
+                setTimeout(function() {
+                    message.style.opacity = '0';
+                    message.style.transform = 'translateY(-20px)';
+                    message.style.transition = 'all 0.5s ease';
+                    setTimeout(function() {
+                        message.remove();
+                    }, 500);
+                }, 3000);
+            });
+        });
+
+        // ===== 切换回复表单显示 =====
+        function toggleReply(messageId) {
+            var section = document.getElementById('reply-section-' + messageId);
+            if (section.style.display === 'none' || section.style.display === '') {
+                section.style.display = 'block';
+                var input = section.querySelector('input[name="reply_text"]');
+                if (input) input.focus();
+            } else {
+                section.style.display = 'none';
+            }
+        }
+
+        // ===== 删除确认 =====
+        function confirmDelete(messageId) {
+            document.getElementById('deleteMessageId').value = messageId;
+            document.getElementById('deleteForm').action = "{{ url_for('message_management.delete_message') }}";
+            var modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+            modal.show();
+        }
+
+        // ===== 搜索功能 =====
+        function performSearch() {
+            var searchValue = document.getElementById('searchInput').value.trim();
+            if (searchValue) {
+                window.location.href = "{{ url_for('message_management.manage_messages') }}?search=" + encodeURIComponent(searchValue);
+            } else {
+                window.location.href = "{{ url_for('message_management.manage_messages') }}";
+            }
+        }
+
+        // ===== 文件上传显示文件名 =====
+        document.getElementById('fileUpload').addEventListener('change', function(e) {
+            var fileName = this.files[0] ? this.files[0].name : '点击上传文件 或拖拽到这里';
+            var uploadZone = document.querySelector('.upload-zone p');
+            if (this.files[0]) {
+                uploadZone.innerHTML = '<strong>' + fileName + '</strong>';
+                document.querySelector('.upload-zone .file-types').style.display = 'none';
+            } else {
+                uploadZone.innerHTML = '<strong>点击上传文件</strong> 或拖拽到这里';
+                document.querySelector('.upload-zone .file-types').style.display = 'block';
+            }
+        });
+
+        // ===== 文件大小检查 =====
+        function checkFileSize() {
+            var fileInput = document.getElementById('fileUpload');
+            if (fileInput.files[0]) {
+                var fileSize = fileInput.files[0].size / 1024 / 1024;
+                if (fileSize > 20) {
+                    alert('文件大小不能超过 20MB');
+                    fileInput.value = '';
+                    var uploadZone = document.querySelector('.upload-zone p');
+                    uploadZone.innerHTML = '<strong>点击上传文件</strong> 或拖拽到这里';
+                    document.querySelector('.upload-zone .file-types').style.display = 'block';
+                }
+            }
+        }
+
+        // ===== 键盘快捷键：ESC 关闭回复 =====
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.reply-section').forEach(function(section) {
+                    section.style.display = 'none';
+                });
+            }
+        });
+    </script>
+
+</body>
+</html>
