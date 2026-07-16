@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>下载资源</title>
+    <style>
+        .box {
+            width: 500px;
+            height: 40px;
+            border: 2px solid red;
+            margin: auto;
+        }
+
+        .input {
+            float: left;
+            width: 400px;
+            /*宽400*/
+            height: 38px;
+            /*高38（因为文本框内外边框要占用1像素所以总体高度减2，其他盒子同理）*/
+            outline: none;
+            border: none;
+            /*取消文本框内外边框*/
+        }
+
+        .container {
+            background-color: rgba(255, 255, 255, 0.266);
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            border-radius: 5px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 20px;
+            max-width: 900px;
+        }
+
+
+
+
+        table {
+            border: 0px solid gray;
+            border-collapse: collapse;
+            width: 1000px;
+            margin: auto;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            background-color: rgba(255, 255, 255, 0.266)
+        }
+
+        table td {
+            border: 0px solid gray;
+        }
+
+        tr>td:nth-child(1) {
+            width: 30%;
+        }
+
+        tr>td:nth-child(2) {
+            width: 70%;
+        }
+
+        table tr {
+            /* background-image: linear-gradient(90deg, #e0c3fc 0%, #8ec5fc 100%); */
+            
+        }
+
+        table tr:nth-child(2n) {
+            /* background-image: linear-gradient(90deg, #e0c3fc 0%, #8ec5fc 100%); */
+            
+        }
+
+        table tr:hover {
+            background: white;
+        }
+
+        table img {
+            width: 80px;
+        }
+
+        * {
+            padding: 0;
+            margin: 0;
+            margin-right: auto;
+            margin-left: auto;
+
+            box-sizing: border-box;
+        }
+
+        body {
+            justify-content: center;
+            align-items: center;
+            background-image: linear-gradient(90deg, #e0c3fc 0%, #8ec5fc 100%);
+        }
+
+        .search-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 50px;
+        }
+
+        .search-container input[type=text] {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            width: 300px;
+            outline: none;
+        }
+
+        .search-container input[type=submit] {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .search-container input[type=submit]:hover {
+            background-color: #45a049;
+        }
+
+        #link {
+            text-align: center;
+        }
+
+        h1 {
+            text-align: center;
+        }
+    </style>
+
+</head>
+
+<body>
+    <div class="container">
+        <h1>File Download</h1>
+
+
+        <div class="search-container">
+            <form action="https://www.bing.com/search" method="get" target="_blank">
+                <input type="text" placeholder="在 Microsoft Start 搜索..." name="q" required>
+                <input type="submit" value="搜索">
+            </form>
+        </div>
+        <br>
+
+
+        <div id="link"><a href="/show_messages">Back to Messages</a></div>
+
+
+
+        <table>
+            <thead>
+                <tr>
+                    <th>文件名称</th>
+                    <th>ID</th>
+                    <th>下载</th>
+                </tr>
+            </thead>
+            <tbody>
+                <script>
+                    // 6 可以换成文件数量
+                    for (var i = 0; i < 6; i++) {
+                        document.write("<tr>");
+                        document.write("<td> " + (i + 1) + "</td>");
+                        //文件名称666 可以换成文件名称
+                        document.write("<td> " + '文件名称666666' + "</td>");
+                        document.write("<td><input type=\"button\" value=\"下载\" class=\"button\"></td>");
+                        document.write("</tr>");
+                    }
+                </script>
+            </tbody>
+        </table>
+    </div>
+
+
+
+
+
+</body>
+
+</html>
